@@ -368,7 +368,8 @@ All project documentation is under [docs/](docs/). Only this README and
 | Document | Contents |
 |---|---|
 | [docs/REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md) | Every challenge requirement, how it was verified, and the result |
-| [docs/FINAL_PRESENTATION.pptx](docs/FINAL_PRESENTATION.pptx) | Final presentation: results, demo, evidence, process |
+| [docs/FINAL_PRESENTATION.pptx](docs/FINAL_PRESENTATION.pptx) | Final reviewer presentation (12 slides); text and talk track in [FINAL_PRESENTATION.md](docs/FINAL_PRESENTATION.md) |
+| [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | Timed 7-minute presentation and live demo script |
 | [docs/evidence/](docs/evidence/) | Captured output of the full demo run |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Diagrams, scope, trust boundaries, trade-offs, extension guide |
 | [docs/ADR/](docs/ADR/README.md) | Architecture decision records 0001–0008 |
