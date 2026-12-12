@@ -1,0 +1,119 @@
+# Guardrail CI: install, lint, test, then use guardrail itself as a security gate.
+#
+# Code Scanning upload (optional): GitHub Code Scanning accepts SARIF only on public
+# repositories or private repositories with GitHub Advanced Security / Code Security enabled,
+# and the job needs `security-events: write`. It is therefore OFF by default. To turn it on:
+#   1. Confirm Code Scanning is available (Settings > Code security).
+#   2. Add a repository variable ENABLE_CODE_SCANNING = true
+#      (Settings > Secrets and variables > Actions > Variables).
+# Without it, the SARIF report is still kept as a workflow artifact.
+
+name: guardrail
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guardrail-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -e ".[dev,dashboard]"
+      - name: Lint and type-check
+        run: |
+          ruff format --check .
+          ruff check .
+          mypy
+          lint-imports
+      - name: Static security checks and dependency audit
+        run: |
+          bandit -q -c pyproject.toml -r auditor dashboard
+          pip-audit --skip-editable
+      - name: Run tests with coverage (fails under 80%)
+        run: pytest -q --cov --cov-report=term
+
+  security-gate:
+    name: Guardrail gate
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install guardrail
+        run: python -m pip install -e .
+      # The gate: fails the job (exit 1) if the secure samples regress.
+      - name: Scan secure samples (gate)
+        run: |
+          guardrail scan samples/terraform/secure.tf --fail-on HIGH --threshold 30
+          guardrail scan samples/cloudformation/secure.yaml --fail-on HIGH --threshold 30
+          guardrail scan samples/cloudformation-json/secure.json --fail-on HIGH --threshold 30
+      # Self-check: the insecure sample must still be caught (exit code 1 expected).
+      - name: Insecure sample is rejected
+        run: |
+          set +e
+          guardrail scan samples/terraform/insecure.tf --format json > /dev/null
+          code=$?
+          set -e
+          if [ "$code" -ne 1 ]; then
+            echo "Expected the insecure sample to fail the gate (exit 1), got $code"; exit 1
+          fi
+      - name: SARIF report for the repository samples (report only)
+        if: always()
+        run: guardrail scan samples --format sarif --output guardrail.sarif --fail-on NONE --threshold 100
+      - name: Keep SARIF as an artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: guardrail-sarif
+          path: guardrail.sarif
+          if-no-files-found: warn
+
+  code-scanning:
+    name: Upload SARIF to Code Scanning (optional)
+    needs: security-gate
+    if: ${{ vars.ENABLE_CODE_SCANNING == 'true' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: python -m pip install -e .
+      # Scan your real IaC paths here; samples are used so the template works out of the box.
+      - run: guardrail scan samples --format sarif --output guardrail.sarif --fail-on NONE --threshold 100
+      - uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: guardrail.sarif
+          category: guardrail

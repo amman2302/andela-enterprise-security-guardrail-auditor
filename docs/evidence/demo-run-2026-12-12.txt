@@ -1,0 +1,105 @@
+# Review demo run (prompt 12) — 2026-12-12 18:50 UTC
+Local services from this repository's .venv (Python 3.13), fresh SQLite DB data/review-demo.db, seeded.
+
+## 1. Services started
+$ curl http://127.0.0.1:8000/health
+{"status":"ok","version":"0.1.0","database":"ok","auth_enabled":false}
+$ curl http://127.0.0.1:8501/_stcore/health
+ok
+$ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8000/docs
+200
+$ curl -s http://127.0.0.1:8000/openapi.json  (paths)
+  /api/v1/rules, /api/v1/scans, /api/v1/scans/{scan_id}, /api/v1/scans/{scan_id}/findings, /api/v1/scans/{scan_id}/report.sarif, /api/v1/stats/trend, /health
+
+## 2-4. Scans through the REST API (POST /api/v1/scans), then GET /api/v1/scans/{id}/findings
+
+$ curl -F files=@samples/terraform/insecure.tf -F source_name=review http://127.0.0.1:8000/api/v1/scans
+  scan=scan_ed2d89ee5ce84f09ba85195f19eb5dff files=1 resources=6 findings=12 risk_score=87 grade=F gate=fail
+    CRITICAL AWS-EC2-003  insecure.tf:25   aws_security_group.insecure_sg
+    CRITICAL AWS-IAM-001  insecure.tf:84   aws_iam_policy.insecure_policy
+    HIGH     AWS-CT-001   insecure.tf:97   aws_cloudtrail.insecure_trail
+    HIGH     AWS-EC2-001  insecure.tf:25   aws_security_group.insecure_sg
+    HIGH     AWS-EC2-002  insecure.tf:25   aws_security_group.insecure_sg
+    HIGH     AWS-RDS-001  insecure.tf:62   aws_rds_instance.insecure_db
+    HIGH     AWS-RDS-002  insecure.tf:62   aws_rds_instance.insecure_db
+    HIGH     AWS-S3-001   insecure.tf:14   aws_s3_bucket.insecure_bucket
+    HIGH     GEN-SEC-001  insecure.tf:62   aws_rds_instance.insecure_db
+    MEDIUM   AWS-EBS-001  insecure.tf:77   aws_ebs_volume.insecure_volume
+    MEDIUM   AWS-S3-002   insecure.tf:14   aws_s3_bucket.insecure_bucket
+    MEDIUM   AWS-S3-003   insecure.tf:14   aws_s3_bucket.insecure_bucket
+
+$ curl -F files=@samples/terraform/secure.tf -F source_name=review http://127.0.0.1:8000/api/v1/scans
+  scan=scan_61cf48adc5084c0cacc52313c3f69595 files=1 resources=11 findings=0 risk_score=0 grade=A gate=pass
+
+$ curl -F files=@samples/cloudformation/insecure.yaml -F source_name=review http://127.0.0.1:8000/api/v1/scans
+  scan=scan_3552acc97870432289b73d04d737434c files=1 resources=6 findings=12 risk_score=87 grade=F gate=fail
+    CRITICAL AWS-EC2-003  insecure.yaml:28   aws_security_group.InsecureSecurityGroup
+    CRITICAL AWS-IAM-001  insecure.yaml:74   aws_iam_policy.InsecurePolicy
+    HIGH     AWS-CT-001   insecure.yaml:86   aws_cloudtrail.InsecureTrail
+    HIGH     AWS-EC2-001  insecure.yaml:28   aws_security_group.InsecureSecurityGroup
+    HIGH     AWS-EC2-002  insecure.yaml:28   aws_security_group.InsecureSecurityGroup
+    HIGH     AWS-RDS-001  insecure.yaml:51   aws_rds_instance.InsecureDatabase
+    HIGH     AWS-RDS-002  insecure.yaml:51   aws_rds_instance.InsecureDatabase
+    HIGH     AWS-S3-001   insecure.yaml:18   aws_s3_bucket.InsecureBucket
+    HIGH     GEN-SEC-001  insecure.yaml:51   aws_rds_instance.InsecureDatabase
+    MEDIUM   AWS-EBS-001  insecure.yaml:66   aws_ebs_volume.InsecureVolume
+    MEDIUM   AWS-S3-002   insecure.yaml:18   aws_s3_bucket.InsecureBucket
+    MEDIUM   AWS-S3-003   insecure.yaml:18   aws_s3_bucket.InsecureBucket
+
+$ curl -F files=@samples/cloudformation/secure.yaml -F source_name=review http://127.0.0.1:8000/api/v1/scans
+  scan=scan_3e49ce54f0354dd79dac90073e67d09d files=1 resources=7 findings=0 risk_score=0 grade=A gate=pass
+
+$ curl -F files=@samples/cloudformation-json/insecure.json -F source_name=review http://127.0.0.1:8000/api/v1/scans
+  scan=scan_f9306acd6b7e4f81a7e93bed1a2df3e4 files=1 resources=6 findings=12 risk_score=87 grade=F gate=fail
+    CRITICAL AWS-EC2-003  insecure.json:26   aws_security_group.InsecureSecurityGroup
+    CRITICAL AWS-IAM-001  insecure.json:92   aws_iam_policy.InsecurePolicy
+    HIGH     AWS-CT-001   insecure.json:108  aws_cloudtrail.InsecureTrail
+    HIGH     AWS-EC2-001  insecure.json:26   aws_security_group.InsecureSecurityGroup
+    HIGH     AWS-EC2-002  insecure.json:26   aws_security_group.InsecureSecurityGroup
+    HIGH     AWS-RDS-001  insecure.json:69   aws_rds_instance.InsecureDatabase
+    HIGH     AWS-RDS-002  insecure.json:69   aws_rds_instance.InsecureDatabase
+    HIGH     AWS-S3-001   insecure.json:11   aws_s3_bucket.InsecureBucket
+    HIGH     GEN-SEC-001  insecure.json:69   aws_rds_instance.InsecureDatabase
+    MEDIUM   AWS-EBS-001  insecure.json:84   aws_ebs_volume.InsecureVolume
+    MEDIUM   AWS-S3-002   insecure.json:11   aws_s3_bucket.InsecureBucket
+    MEDIUM   AWS-S3-003   insecure.json:11   aws_s3_bucket.InsecureBucket
+
+$ curl -F files=@samples/cloudformation-json/secure.json -F source_name=review http://127.0.0.1:8000/api/v1/scans
+  scan=scan_8fca3b29876b48b5b02bd3d58208f048 files=1 resources=7 findings=0 risk_score=0 grade=A gate=pass
+
+## 5. CLI gate (local scan, exit codes: 0 pass, 1 gate failed)
+$ guardrail scan samples/terraform/insecure.tf --format json
+  12 finding(s), score 87/100, grade F, gate FAILED
+  exit code: 1
+$ guardrail scan samples/terraform/secure.tf --format json
+  0 finding(s), score 0/100, grade A, gate passed
+  exit code: 0
+$ guardrail scan samples/cloudformation/insecure.yaml --format json
+  12 finding(s), score 87/100, grade F, gate FAILED
+  exit code: 1
+$ guardrail scan samples/cloudformation-json/secure.json --format json
+  0 finding(s), score 0/100, grade A, gate passed
+  exit code: 0
+$ guardrail scan samples/terraform/secure.tf --fail-on HIGH --threshold 30
+  exit code: 0
+
+## Secret check: the fake password in the insecure samples never appears in API output
+  occurrences of the sample password in all findings + SARIF: 0
+
+## 6. API docs and dashboard (browser, 18:52 UTC)
+- http://127.0.0.1:8000/docs rendered "IaC Security Auditor API 0.1.0 OAS 3.1" with all /api/v1 operations (docs/screenshots/07-openapi.png).
+- http://127.0.0.1:8501 showed "API connected · v0.1.0", 17 saved scans; selecting the review insecure scan showed
+  87 / 100, grade F, 12 findings, gate failed, Critical 2 / High 7 / Medium 3 (docs/screenshots/02-risk-overview.png);
+  Findings, Analysis and Trend tabs rendered (03/04/05-*.png).
+
+## 7. Full checks after the review fixes (18:55 UTC)
+$ ruff format --check .            154 files already formatted
+$ ruff check .                     All checks passed!
+$ mypy                             Success: no issues found in 85 source files
+$ lint-imports                     Contracts: 3 kept, 0 broken.
+$ bandit -q -c pyproject.toml -r auditor dashboard   exit=0
+$ pytest -q --cov --cov-report=term
+TOTAL   3936 stmts  222 miss  910 branches  132 partial  92%
+Required test coverage of 80.0% reached. Total coverage: 92.36%
+489 passed, 1 warning in 47.72s
+$ docker info                      failed to connect to the docker API (Docker Desktop not running)

@@ -1,0 +1,144 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "iac-security-auditor"
+version = "0.1.0"
+description = "Offline, API-first security auditor for Terraform and CloudFormation (hexagonal architecture)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary - assessment project" }
+# Compatible-release pins (~=): patch/minor-safe upgrades only. Versions verified against PyPI on 2026-12-12.
+dependencies = [
+    "fastapi~=0.168.0",
+    "uvicorn[standard]~=0.56.0",
+    "pydantic~=2.14.4",
+    "pydantic-settings~=2.16.4",
+    "python-multipart~=0.0.34",
+    "sqlalchemy~=2.1.10",
+    "python-hcl2~=8.2.0",
+    "pyyaml~=6.0.4",
+    "typer~=0.29.3",
+    "rich~=15.0.0",
+    "httpx~=0.29.0",
+]
+
+[project.optional-dependencies]
+dashboard = [
+    "streamlit~=1.68.0",
+    "plotly~=7.2.0",
+]
+postgres = [
+    "psycopg[binary]~=3.2",
+]
+dev = [
+    "pytest~=9.2.0",
+    "pytest-cov~=7.1.0",
+    "ruff~=0.17.7",
+    "mypy~=2.4.1",
+    "import-linter~=2.17",
+    "types-PyYAML",
+    "jsonschema~=4.26",
+    "pip-audit~=2.10",
+    "bandit~=1.9",
+    "detect-secrets~=1.5",
+    "pre-commit~=4.0",
+]
+docs = [
+    "python-pptx~=1.0.2",
+]
+
+[project.scripts]
+guardrail = "auditor.bootstrap.cli_entry:app"
+
+[tool.setuptools.packages.find]
+include = ["auditor*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "architecture: dependency-direction and layering checks",
+    "integration: tests that touch the database, API or filesystem",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM"]
+ignore = ["S101"]  # asserts are fine in tests
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI dependency/parameter markers are evaluated once by design.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Path", "fastapi.File",
+                          "fastapi.Form", "fastapi.Header"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S"]
+
+[tool.coverage.run]
+source = ["auditor", "dashboard"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_covered = true
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+]
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+packages = ["auditor"]
+
+# ---------------------------------------------------------------------------
+# Hexagonal architecture contracts (enforced by `lint-imports` and by
+# tests/architecture/test_dependency_direction.py, which needs no extra tool).
+# ---------------------------------------------------------------------------
+[tool.importlinter]
+root_packages = ["auditor"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Hexagonal layers: outer layers may depend on inner layers, never the reverse"
+type = "layers"
+layers = [
+    "auditor.bootstrap",
+    "auditor.api | auditor.cli",
+    "auditor.adapters",
+    "auditor.application",
+    "auditor.ports",
+    "auditor.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Domain, ports and application stay framework-free"
+type = "forbidden"
+source_modules = ["auditor.domain", "auditor.ports", "auditor.application"]
+forbidden_modules = [
+    "fastapi", "starlette", "pydantic", "pydantic_settings", "sqlalchemy", "streamlit",
+    "plotly", "hcl2", "lark", "yaml", "typer", "rich", "httpx", "boto3", "botocore", "azure", "google",
+]
+
+[[tool.importlinter.contracts]]
+name = "Adapters are independent of each other"
+type = "independence"
+modules = [
+    "auditor.adapters.checks",
+    "auditor.adapters.parsers",
+    "auditor.adapters.persistence",
+    "auditor.adapters.policy",
+    "auditor.adapters.reporting",
+    "auditor.adapters.scoring",
+]
+

@@ -1,0 +1,52 @@
+# pre-commit hooks. All hooks run the tools pinned in the project's virtualenv
+# (`language: system`), so local runs, CI and pre-commit use identical versions.
+#   .\.venv\Scripts\python -m pip install -e ".[dev]"
+#   git init  (pre-commit needs a git repository)
+#   .\.venv\Scripts\pre-commit install
+#   .\.venv\Scripts\pre-commit run --all-files
+# Ruff is the only formatter (no black: two formatters would fight).
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-format
+        name: ruff format
+        entry: ruff format
+        language: system
+        types: [python]
+      - id: ruff-check
+        name: ruff check
+        entry: ruff check --fix --exit-non-zero-on-fix
+        language: system
+        types: [python]
+      - id: mypy
+        name: mypy (strict, auditor/)
+        entry: mypy
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: import-linter
+        name: import-linter (architecture contracts)
+        entry: lint-imports
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: bandit
+        name: bandit (static security checks)
+        entry: bandit -q -c pyproject.toml -r auditor dashboard
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: detect-secrets
+        name: detect-secrets (compared with .secrets.baseline)
+        entry: detect-secrets-hook --baseline .secrets.baseline
+        language: system
+        exclude: (^tests/fixtures/sarif/|\.pptx$|\.png$|\.svg$)
+      - id: check-safe-yaml
+        name: no unsafe yaml.load
+        entry: "yaml\\.(load|unsafe_load|full_load)\\("
+        language: pygrep
+        types: [python]
+      - id: no-private-keys
+        name: no private keys
+        entry: "-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----"
+        language: pygrep

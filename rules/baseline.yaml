@@ -1,0 +1,326 @@
+# =============================================================================
+# IaC Security Auditor - security baseline (policy-as-code)
+# Rules are data. Logic lives in registered checks (auditor/adapters/checks).
+# Framework mappings are informative cross-references; confirm them against the exact
+# benchmark version you are assessed against. Fix snippets are guidance only: the auditor
+# never applies them and never modifies IaC files.
+# =============================================================================
+schema_version: 1
+name: iac-security-baseline
+version: 1.0.0
+description: Starter AWS baseline for Terraform and CloudFormation.
+
+rules:
+  - id: AWS-S3-001
+    title: S3 bucket must not be publicly accessible via ACL or bucket policy
+    enabled: true
+    severity: HIGH
+    provider: aws
+    resource_type: aws_s3_bucket
+    check:
+      name: s3_public_access
+      parameters:
+        check_bucket_policy: true
+    rationale: >-
+      Public-read/write ACLs or policies granting Principal "*" expose data to anyone on the
+      internet and are a leading cause of cloud data breaches.
+    remediation: >-
+      Remove public canned ACLs (use private/BucketOwnerEnforced), restrict bucket policy
+      principals to specific accounts or roles, and enable S3 Block Public Access.
+    fix:
+      guidance: Enable all four Block Public Access settings and drop the public ACL.
+      language: hcl
+      snippet: |
+        resource "aws_s3_bucket_public_access_block" "this" {
+          bucket                  = aws_s3_bucket.this.id
+          block_public_acls       = true
+          block_public_policy     = true
+          ignore_public_acls      = true
+          restrict_public_buckets = true
+        }
+    frameworks:
+      - {framework: AWS Foundational Security Best Practices, control: S3.2}
+      - {framework: AWS Foundational Security Best Practices, control: S3.3}
+      - {framework: CIS AWS Foundations Benchmark v1.4.0, control: "2.1.5"}
+      - {framework: NIST SP 800-53 Rev. 5, control: AC-3}
+    version: 1.0.0
+
+  - id: AWS-S3-002
+    title: S3 bucket must declare default server-side encryption
+    enabled: true
+    severity: MEDIUM
+    provider: aws
+    resource_type: aws_s3_bucket
+    check:
+      name: s3_encryption
+      parameters:
+        require_kms: false
+    rationale: >-
+      An explicit default encryption configuration documents intent and allows customer-managed
+      KMS keys with auditable key policies. (AWS applies SSE-S3 by default to new buckets, so
+      this control is about explicit, reviewable configuration.)
+    remediation: Declare default encryption, preferably SSE-KMS with a customer-managed key.
+    fix:
+      guidance: Add a server-side encryption configuration using aws:kms.
+      language: hcl
+      snippet: |
+        resource "aws_s3_bucket_server_side_encryption_configuration" "this" {
+          bucket = aws_s3_bucket.this.id
+          rule {
+            apply_server_side_encryption_by_default {
+              sse_algorithm     = "aws:kms"
+              kms_master_key_id = aws_kms_key.this.arn
+            }
+          }
+        }
+    frameworks:
+      - {framework: CIS AWS Foundations Benchmark v1.4.0, control: "2.1.1"}
+      - {framework: NIST SP 800-53 Rev. 5, control: SC-28}
+    version: 1.0.0
+
+  - id: AWS-S3-003
+    title: S3 bucket versioning must be enabled
+    enabled: true
+    severity: MEDIUM
+    provider: aws
+    resource_type: aws_s3_bucket
+    check:
+      name: s3_versioning
+      parameters: {}
+    rationale: >-
+      Versioning allows recovery from accidental deletion, overwrites and ransomware-style
+      tampering.
+    remediation: Enable versioning on the bucket (Status Enabled).
+    fix:
+      guidance: Add an aws_s3_bucket_versioning resource (Terraform) or VersioningConfiguration.
+      language: hcl
+      snippet: |
+        resource "aws_s3_bucket_versioning" "this" {
+          bucket = aws_s3_bucket.this.id
+          versioning_configuration {
+            status = "Enabled"
+          }
+        }
+    frameworks:
+      - {framework: AWS Foundational Security Best Practices, control: S3.14}
+      - {framework: NIST SP 800-53 Rev. 5, control: CP-9}
+    version: 1.0.0
+
+  - id: AWS-EC2-001
+    title: Security group must not allow SSH (22) from the internet
+    enabled: true
+    severity: HIGH
+    provider: aws
+    resource_type: aws_security_group
+    check:
+      name: sg_public_ingress
+      parameters:
+        ports: [22]
+        public_cidrs: ["0.0.0.0/0", "::/0"]
+    rationale: Internet-exposed SSH is continuously brute-forced and scanned for vulnerabilities.
+    remediation: >-
+      Restrict SSH to known administrative CIDRs, or remove it and use AWS Systems Manager
+      Session Manager.
+    fix:
+      guidance: Replace 0.0.0.0/0 and ::/0 with a trusted CIDR or remove the rule.
+      language: hcl
+      snippet: |
+        ingress {
+          from_port   = 22
+          to_port     = 22
+          protocol    = "tcp"
+          cidr_blocks = ["10.0.0.0/8"] # trusted admin network
+        }
+    frameworks:
+      - {framework: AWS Foundational Security Best Practices, control: EC2.13}
+      - {framework: CIS AWS Foundations Benchmark v1.4.0, control: "5.2"}
+      - {framework: NIST SP 800-53 Rev. 5, control: SC-7}
+    version: 1.0.0
+
+  - id: AWS-EC2-002
+    title: Security group must not allow RDP (3389) from the internet
+    enabled: true
+    severity: HIGH
+    provider: aws
+    resource_type: aws_security_group
+    check:
+      name: sg_public_ingress
+      parameters:
+        ports: [3389]
+    rationale: Internet-exposed RDP is a common ransomware entry point.
+    remediation: Restrict RDP to known CIDRs or use a bastion / Session Manager / VPN.
+    fix:
+      guidance: Replace 0.0.0.0/0 and ::/0 with a trusted CIDR or remove the rule.
+    frameworks:
+      - {framework: AWS Foundational Security Best Practices, control: EC2.14}
+      - {framework: CIS AWS Foundations Benchmark v1.4.0, control: "5.2"}
+      - {framework: NIST SP 800-53 Rev. 5, control: SC-7}
+    version: 1.0.0
+
+  - id: AWS-EC2-003
+    title: Security group must not allow all ports from the internet
+    enabled: true
+    severity: CRITICAL
+    provider: aws
+    resource_type: aws_security_group
+    check:
+      name: sg_public_ingress
+      parameters:
+        all_ports: true
+    rationale: Allowing every port from a public CIDR exposes every listening service.
+    remediation: Allow only the specific ports required, from the narrowest source possible.
+    fix:
+      guidance: Replace protocol "-1" / port range 0-65535 with explicit ports and sources.
+    frameworks:
+      - {framework: AWS Foundational Security Best Practices, control: EC2.19}
+      - {framework: NIST SP 800-53 Rev. 5, control: SC-7}
+    version: 1.0.0
+
+  - id: AWS-RDS-001
+    title: RDS instance must not be publicly accessible
+    enabled: true
+    severity: HIGH
+    provider: aws
+    resource_type: aws_rds_instance
+    check:
+      name: rds_public_access
+      parameters: {}
+    rationale: A publicly accessible database endpoint can be reached and attacked from the internet.
+    remediation: Set publicly_accessible / PubliclyAccessible to false and use private subnets.
+    fix:
+      guidance: Set the flag to false.
+      language: hcl
+      snippet: |
+        publicly_accessible = false
+    frameworks:
+      - {framework: AWS Foundational Security Best Practices, control: RDS.2}
+      - {framework: NIST SP 800-53 Rev. 5, control: SC-7}
+    version: 1.0.0
+
+  - id: AWS-RDS-002
+    title: RDS instance storage must be encrypted
+    enabled: true
+    severity: HIGH
+    provider: aws
+    resource_type: aws_rds_instance
+    check:
+      name: rds_storage_encryption
+      parameters: {}
+    rationale: Unencrypted database storage and snapshots expose data if media or snapshots leak.
+    remediation: >-
+      Set storage_encrypted / StorageEncrypted to true with a KMS key. Existing instances need
+      a snapshot-copy-restore migration.
+    fix:
+      guidance: Enable storage encryption with a customer-managed KMS key.
+      language: hcl
+      snippet: |
+        storage_encrypted = true
+        kms_key_id        = aws_kms_key.this.arn
+    frameworks:
+      - {framework: AWS Foundational Security Best Practices, control: RDS.3}
+      - {framework: CIS AWS Foundations Benchmark v1.4.0, control: "2.3.1"}
+      - {framework: NIST SP 800-53 Rev. 5, control: SC-28}
+    version: 1.0.0
+
+  - id: AWS-EBS-001
+    title: EBS volume must be encrypted
+    enabled: true
+    severity: MEDIUM
+    provider: aws
+    resource_type: aws_ebs_volume
+    check:
+      name: ebs_encryption
+      parameters: {}
+    rationale: Unencrypted volumes and their snapshots expose data at rest.
+    remediation: Set encrypted / Encrypted to true (optionally with a KMS key).
+    fix:
+      guidance: Enable encryption on the volume.
+      language: hcl
+      snippet: |
+        encrypted  = true
+        kms_key_id = aws_kms_key.this.arn
+    frameworks:
+      - {framework: AWS Foundational Security Best Practices, control: EC2.3}
+      - {framework: CIS AWS Foundations Benchmark v1.4.0, control: "2.2.1"}
+      - {framework: NIST SP 800-53 Rev. 5, control: SC-28}
+    version: 1.0.0
+
+  - id: AWS-IAM-001
+    title: IAM policy must not allow '*' actions on '*' resources
+    enabled: true
+    severity: CRITICAL
+    provider: aws
+    resource_type: aws_iam_policy
+    check:
+      name: iam_wildcard_action_resource
+      parameters:
+        action_patterns: ["*", "*:*"]
+    rationale: Full administrative privileges violate least privilege and maximise blast radius.
+    remediation: Grant only the specific actions and resource ARNs the workload needs.
+    fix:
+      guidance: Replace the wildcard statement with scoped actions and resource ARNs.
+      language: json
+      snippet: |
+        {"Effect": "Allow", "Action": ["s3:GetObject"], "Resource": "arn:aws:s3:::my-bucket/*"}
+    frameworks:
+      - {framework: AWS Foundational Security Best Practices, control: IAM.1}
+      - {framework: CIS AWS Foundations Benchmark v1.4.0, control: "1.16"}
+      - {framework: NIST SP 800-53 Rev. 5, control: AC-6}
+    version: 1.0.0
+
+  - id: AWS-CT-001
+    title: CloudTrail must be declared and logging
+    enabled: true
+    severity: HIGH
+    provider: aws
+    resource_type: aws_cloudtrail
+    check:
+      name: cloudtrail_enabled
+      parameters:
+        require_trail: true
+    rationale: Without CloudTrail there is no audit record of API activity for investigations.
+    remediation: >-
+      Declare a multi-region trail with logging enabled (and log file validation), or confirm
+      an organization trail covers the account.
+    fix:
+      guidance: Add a multi-region trail with logging and log file validation enabled.
+      language: hcl
+      snippet: |
+        resource "aws_cloudtrail" "main" {
+          name                       = "main"
+          s3_bucket_name             = aws_s3_bucket.trail_logs.id
+          is_multi_region_trail      = true
+          enable_logging             = true
+          enable_log_file_validation = true
+        }
+    frameworks:
+      - {framework: AWS Foundational Security Best Practices, control: CloudTrail.1}
+      - {framework: CIS AWS Foundations Benchmark v1.4.0, control: "3.1"}
+      - {framework: NIST SP 800-53 Rev. 5, control: AU-12}
+    version: 1.0.0
+
+  - id: GEN-SEC-001
+    title: IaC must not contain hard-coded credentials or secrets
+    enabled: true
+    severity: HIGH
+    provider: "*"
+    resource_type: "*"
+    check:
+      name: hardcoded_secrets
+      parameters:
+        min_length: 8
+        include_medium_confidence: true
+    rationale: >-
+      Secrets committed to IaC end up in version control, CI logs and state files, and are
+      hard to rotate everywhere.
+    remediation: >-
+      Remove the value, rotate the credential, and reference a secret store instead (sensitive
+      variables, AWS Secrets Manager, SSM SecureString, or RDS manage_master_user_password).
+    fix:
+      guidance: Replace the literal with a reference to a secret manager or sensitive variable.
+      language: hcl
+      snippet: |
+        manage_master_user_password = true  # RDS stores and rotates it in Secrets Manager
+    frameworks:
+      - {framework: NIST SP 800-53 Rev. 5, control: IA-5}
+    version: 1.0.0

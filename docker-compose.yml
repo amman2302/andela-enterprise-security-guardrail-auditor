@@ -1,0 +1,77 @@
+# Local demo stack: API (8000) + dashboard (8501) sharing one persistent SQLite volume.
+#
+#   docker compose up --build -d                     # start (SQLite)
+#   docker compose exec api python scripts/seed.py   # optional demo data
+#   docker compose down                              # stop (data volume is kept)
+#   docker compose down -v                           # stop and delete the data volume
+#
+# Optional PostgreSQL profile (no secrets in this file; you choose the password):
+#   $env:POSTGRES_PASSWORD = "<choose one>"
+#   $env:AUDITOR_DATABASE_URL = "postgresql+psycopg://auditor:<same>@postgres:5432/auditor"
+#   docker compose --profile postgres up --build -d
+#
+# Ports are published on 127.0.0.1 only. This is a demo setup, not a production deployment.
+name: guardrail
+
+services:
+  api:
+    build:
+      context: .
+      target: api
+      args:
+        EXTRAS: postgres            # include the PostgreSQL driver so one image serves both
+    image: guardrail-api:local
+    environment:
+      DATABASE_URL: ${AUDITOR_DATABASE_URL:-sqlite:////data/auditor.db}
+      AUDITOR_CORS_ORIGINS: http://localhost:8501,http://127.0.0.1:8501
+      # Optional auth: set AUDITOR_API_KEY (16+ chars) in your shell before `up`.
+      AUDITOR_API_KEY: ${AUDITOR_API_KEY:-}
+    volumes:
+      - auditor-data:/data
+    ports:
+      - "127.0.0.1:8000:8000"
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: .
+      target: dashboard
+    image: guardrail-dashboard:local
+    environment:
+      AUDITOR_API_BASE_URL: http://api:8000
+      AUDITOR_API_KEY: ${AUDITOR_API_KEY:-}
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_USER: auditor
+      POSTGRES_DB: auditor
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}   # empty = the container refuses to start
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auditor -d auditor"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+    # Not published to the host: only the API reaches it on the compose network.
+
+volumes:
+  auditor-data:
+  postgres-data:

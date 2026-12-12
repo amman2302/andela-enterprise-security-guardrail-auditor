@@ -1,0 +1,54 @@
+$ ruff format --check .
+152 files already formatted
+exit=0
+$ ruff check .
+All checks passed!
+$ mypy (strict, auditor/)
+Success: no issues found in 85 source files
+$ lint-imports
+Contracts: 3 kept, 0 broken.
+$ bandit -q -c pyproject.toml -r auditor dashboard
+bandit exit=0
+$ pip-audit --skip-editable
+No known vulnerabilities found
+$ pytest --cov --cov-report=term
+auditor\adapters\policy\yaml_policy_repository.py           108      7     14      1    93%   93-94, 142-143, 163, 168-169
+auditor\adapters\reporting\sarif_exporter.py                 45      0      6      1    98%   131->133
+auditor\adapters\scoring\weighted_severity_scorer.py         51      1     14      0    98%   36
+auditor\adapters\scoring\yaml_scoring_config.py              58      2      6      2    94%   53, 87
+auditor\adapters\system.py                                   18      1      2      1    90%   21
+auditor\api\app.py                                           66      0     14      1    99%   98->102
+auditor\api\errors.py                                        53      6      2      0    89%   76, 80, 84-85, 89-90
+auditor\api\routers\health.py                                14      2      2      0    88%   26-27
+auditor\api\schemas.py                                      182      0      2      1    99%   186->224
+auditor\api\uploads.py                                      138      9     48      7    91%   111, 125, 128, 170, 187, 200, 225-226, 231
+auditor\application\parser_registry.py                       33      1     14      1    96%   34, 56->58
+auditor\application\policy_engine.py                         64      2     20      3    94%   61, 79, 114->93
+auditor\application\query_service.py                         31      2      4      0    94%   51-52
+auditor\application\report_service.py                        22      2      4      1    88%   25, 30
+auditor\application\scan_service.py                          63      3     14      2    94%   52-53, 78->80, 99
+auditor\bootstrap\asgi.py                                    29      2      0      0    93%   35-36
+auditor\bootstrap\cli_wiring.py                              25      1      2      0    96%   29
+auditor\bootstrap\container.py                               49      6      2      0    84%   74-80
+auditor\bootstrap\seed.py                                    70     12     10      1    81%   80, 132, 136-149
+auditor\bootstrap\settings.py                                20      1      0      0    95%   60
+auditor\cli\api_client.py                                    69      4     20      2    93%   45->47, 73, 78-79, 87
+auditor\cli\main.py                                         149      6     48      4    94%   224, 237, 296, 311-313
+auditor\cli\render.py                                        80      3     24      4    93%   99-100, 144, 150->152, 166->168
+auditor\domain\_validation.py                                27      2     14      2    90%   16, 31
+auditor\domain\errors.py                                     23      1      4      1    93%   51->53, 57
+auditor\domain\finding.py                                    81      1     20      2    97%   98->100, 101
+auditor\domain\policy.py                                     86      4     16      4    92%   51, 63, 65, 94
+auditor\domain\resource.py                                   46      4      8      4    85%   64, 66, 73, 75
+auditor\domain\resource_types.py                             53      1     14      1    97%   146
+auditor\domain\risk.py                                      110      8     36      8    89%   45, 47, 60, 79, 81, 98, 154, 160
+auditor\domain\scan.py                                       63      2     10      2    95%   73, 96
+auditor\domain\value_objects.py                              40      3      4      2    89%   73, 75, 78
+dashboard\api_client.py                                      55      1      6      1    97%   118
+dashboard\app.py                                            182     31     66     15    79%   15->18, 58-59, 67-69, 84, 87, 94, 149-160, 163-177, 185-187, 216, 221, 246->294, 250, 270->273, 277->284, 284->262, 290
+dashboard\helpers.py                                         94      2     24      0    98%   77-78
+-----------------------------------------------------------------------------------------------------
+TOTAL                                                      3936    222    910    132    92%
+41 files skipped due to complete coverage.
+Required test coverage of 80.0% reached. Total coverage: 92.36%
+488 passed, 1 warning in 26.36s

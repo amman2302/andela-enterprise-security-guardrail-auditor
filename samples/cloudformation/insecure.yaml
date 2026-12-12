@@ -1,0 +1,94 @@
+# =============================================================================
+# SAMPLE: INSECURE CLOUDFORMATION - INTENTIONALLY MISCONFIGURED. DO NOT DEPLOY.
+# Purpose : deterministic demo/test input for the IaC Security Auditor.
+# Covers  : S3, security group, RDS, EBS, IAM, CloudTrail. Uses intrinsic tags
+#           (!Ref, !Sub, !GetAtt, !Join) to exercise the safe YAML loader.
+# Note    : the password below is a fake placeholder; the auditor redacts it.
+# =============================================================================
+AWSTemplateFormatVersion: "2010-09-09"
+Description: INSECURE sample stack for the IaC Security Auditor
+
+Parameters:
+  Environment:
+    Type: String
+    Default: demo
+
+Resources:
+  # [S3] public-read access control, no encryption, no versioning, no public access block
+  InsecureBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "auditor-sample-insecure-${Environment}"
+      AccessControl: PublicRead
+      Tags:
+        - Key: Sample
+          Value: insecure
+
+  # [SG] SSH (IPv4), RDP (IPv6) and all ports open to the internet, unrestricted egress
+  InsecureSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: !Join [" ", ["INSECURE sample", !Ref Environment]]
+      SecurityGroupIngress:
+        - Description: SSH from anywhere
+          IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          CidrIp: 0.0.0.0/0
+        - Description: RDP from anywhere
+          IpProtocol: tcp
+          FromPort: 3389
+          ToPort: 3389
+          CidrIpv6: ::/0
+        - Description: Every port from anywhere
+          IpProtocol: "-1"
+          CidrIp: 0.0.0.0/0
+      SecurityGroupEgress:
+        - IpProtocol: "-1"
+          CidrIp: 0.0.0.0/0
+
+  # [RDS] publicly accessible, unencrypted, hard-coded password, no backups
+  InsecureDatabase:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      DBInstanceIdentifier: sample-insecure-db
+      Engine: mysql
+      DBInstanceClass: db.t3.micro
+      AllocatedStorage: "20"
+      MasterUsername: admin
+      MasterUserPassword: FakePassword123!
+      PubliclyAccessible: true
+      StorageEncrypted: false
+      BackupRetentionPeriod: 0
+      DeletionProtection: false
+
+  # [EBS] unencrypted volume
+  InsecureVolume:
+    Type: AWS::EC2::Volume
+    Properties:
+      AvailabilityZone: us-east-1a
+      Size: 10
+      Encrypted: false
+
+  # [IAM] wildcard admin policy (Action "*" on Resource "*")
+  InsecurePolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: sample-insecure-admin
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: "*"
+            Resource: "*"
+
+  # [CloudTrail] logging off, single region, no log file validation, no KMS encryption
+  InsecureTrail:
+    Type: AWS::CloudTrail::Trail
+    Properties:
+      TrailName: sample-insecure-trail
+      S3BucketName: !Ref InsecureBucket
+      IsLogging: false
+      IsMultiRegionTrail: false
+      IncludeGlobalServiceEvents: false
+      EnableLogFileValidation: false

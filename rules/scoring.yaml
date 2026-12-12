@@ -1,0 +1,41 @@
+# =============================================================================
+# Risk score configuration (ADR-0007). A prioritisation indicator, NOT a compliance
+# percentage or proof of security.
+#
+#   weighted_sum = sum of the weight of every finding's severity
+#   risk_score   = round(100 * (1 - exp(-weighted_sum / k)))      # round half up, 0..100
+#
+# Calibration (baseline 1.0.0, see docs/ARCHITECTURE.md "Risk scoring"):
+#   secure samples (TF + CFN)        weighted 0   -> score 0   grade A  gate PASS
+#   tests/fixtures/secure_template   weighted 15  -> score 31  grade C  gate PASS (no CRITICAL)
+#   insecure samples (TF + CFN)      weighted 81  -> score 87  grade F  gate FAIL
+#   single finding: CRITICAL 22 (B), HIGH 16 (B), MEDIUM 10 (A), LOW 2 (A), INFO 0 (A)
+# Re-run tests/unit/scoring after changing any value: calibration tests pin these numbers.
+# =============================================================================
+schema_version: 1
+version: 1.0.0
+description: Weighted-severity risk score with saturation constant K.
+
+weights:
+  CRITICAL: 10
+  HIGH: 7
+  MEDIUM: 4
+  LOW: 1
+  INFO: 0
+
+# Larger K = slower saturation. weighted_sum == K gives score 63.
+k: 40
+
+# A score at or below max_score gets the grade; bands must be in order A..F and end at 100.
+grades:
+  - {grade: A, max_score: 10}
+  - {grade: B, max_score: 30}
+  - {grade: C, max_score: 50}
+  - {grade: D, max_score: 70}
+  - {grade: F, max_score: 100}
+
+# CI gate: fail when the score exceeds max_score, or when any finding is at or above
+# fail_on_severity. Set either to null to disable that criterion.
+gate:
+  max_score: 50
+  fail_on_severity: CRITICAL

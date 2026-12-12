@@ -1,0 +1,65 @@
++------------------------------ guardrail scan -------------------------------+
+| Source     insecure.tf                                                      |
+| Files      1   Resources 6                                                  |
+| Policy     iac-security-baseline@1.0.0                                      |
+| Risk score 87/100   Grade F   Findings 12                                   |
+| Critical 2  High 7  Medium 3  Low 0  Info 0                                 |
+| Gate       FAILED                                                           |
+|   - risk score 87 exceeds the gate threshold 50                             |
+|   - 2 finding(s) at or above CRITICAL severity                              |
++-----------------------------------------------------------------------------+
++-----------------------------------------------------------------------------+
+| Severity | Rule        | Where               | Issue                        |
+|----------+-------------+---------------------+------------------------------|
+| CRITICAL | AWS-EC2-003 | aws_security_group. | Ingress rule ingress[2]      |
+|          |             | insecure_sg         | allows all ports from        |
+|          |             | samples/terraform/i | 0.0.0.0/0.                   |
+|          |             | nsecure.tf:25       |                              |
+| CRITICAL | AWS-IAM-001 | aws_iam_policy.inse | Statement 0 allows Action    |
+|          |             | cure_policy         | '*' on Resource '*'.         |
+|          |             | samples/terraform/i |                              |
+|          |             | nsecure.tf:84       |                              |
+| HIGH     | AWS-CT-001  | aws_cloudtrail.inse | CloudTrail logging is        |
+|          |             | cure_trail          | disabled for this trail.     |
+|          |             | samples/terraform/i |                              |
+|          |             | nsecure.tf:97       |                              |
+| HIGH     | AWS-EC2-001 | aws_security_group. | Ingress rule ingress[0]      |
+|          |             | insecure_sg         | allows port(s) 22 from       |
+|          |             | samples/terraform/i | 0.0.0.0/0.                   |
+|          |             | nsecure.tf:25       |                              |
+| HIGH     | AWS-EC2-002 | aws_security_group. | Ingress rule ingress[1]      |
+|          |             | insecure_sg         | allows port(s) 3389 from     |
+|          |             | samples/terraform/i | ::/0.                        |
+|          |             | nsecure.tf:25       |                              |
+| HIGH     | AWS-RDS-001 | aws_rds_instance.in | Database instance is         |
+|          |             | secure_db           | publicly accessible.         |
+|          |             | samples/terraform/i |                              |
+|          |             | nsecure.tf:62       |                              |
+| HIGH     | AWS-RDS-002 | aws_rds_instance.in | Database storage encryption  |
+|          |             | secure_db           | is disabled.                 |
+|          |             | samples/terraform/i |                              |
+|          |             | nsecure.tf:62       |                              |
+| HIGH     | AWS-S3-001  | aws_s3_bucket.insec | Bucket uses the public       |
+|          |             | ure_bucket          | canned ACL 'public-read'.    |
+|          |             | samples/terraform/i |                              |
+|          |             | nsecure.tf:14       |                              |
+| HIGH     | GEN-SEC-001 | aws_rds_instance.in | Possible hard-coded secret   |
+|          |             | secure_db           | in attribute(s): password.   |
+|          |             | samples/terraform/i | The value is redacted and    |
+|          |             | nsecure.tf:62       | not stored.                  |
+| MEDIUM   | AWS-EBS-001 | aws_ebs_volume.inse | EBS volume encryption is     |
+|          |             | cure_volume         | disabled.                    |
+|          |             | samples/terraform/i |                              |
+|          |             | nsecure.tf:77       |                              |
+| MEDIUM   | AWS-S3-002  | aws_s3_bucket.insec | No default server-side       |
+|          |             | ure_bucket          | encryption configuration is  |
+|          |             | samples/terraform/i | declared for the bucket.     |
+|          |             | nsecure.tf:14       |                              |
+| MEDIUM   | AWS-S3-003  | aws_s3_bucket.insec | Versioning is not configured |
+|          |             | ure_bucket          | for the bucket.              |
+|          |             | samples/terraform/i |                              |
+|          |             | nsecure.tf:14       |                              |
++-----------------------------------------------------------------------------+
+Add --details for why each rule matters and how to fix it.
+Risk score is a prioritisation indicator, not a compliance percentage. Fixes 
+are recommendations only; nothing was changed.

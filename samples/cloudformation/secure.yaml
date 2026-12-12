@@ -1,0 +1,113 @@
+# =============================================================================
+# SAMPLE: SECURE CLOUDFORMATION - HARDENED REFERENCE. Mirrors insecure.yaml.
+# Purpose : deterministic demo/test input for the IaC Security Auditor.
+# Covers  : S3, security group, RDS, EBS, IAM, CloudTrail (+ KMS key they share).
+# =============================================================================
+AWSTemplateFormatVersion: "2010-09-09"
+Description: SECURE sample stack for the IaC Security Auditor
+
+Parameters:
+  DbPassword:
+    Type: String
+    NoEcho: true
+
+Resources:
+  # [KMS] customer-managed key with rotation
+  SecureKey:
+    Type: AWS::KMS::Key
+    Properties:
+      Description: SECURE sample key
+      EnableKeyRotation: true
+
+  # [S3] KMS encryption, versioning, public access blocked, access logging
+  SecureBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: auditor-sample-secure-bucket
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: aws:kms
+              KMSMasterKeyID: !GetAtt SecureKey.Arn
+      VersioningConfiguration:
+        Status: Enabled
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LoggingConfiguration:
+        DestinationBucketName: auditor-sample-access-logs
+        LogFilePrefix: secure-bucket/
+      Tags:
+        - Key: Sample
+          Value: secure
+
+  # [SG] HTTPS from the internal network only, egress limited to HTTPS
+  SecureSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: SECURE sample - HTTPS from internal network only
+      SecurityGroupIngress:
+        - Description: HTTPS from internal network
+          IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 10.0.0.0/8
+      SecurityGroupEgress:
+        - Description: HTTPS out
+          IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 10.0.0.0/8
+
+  # [RDS] private, KMS encrypted, password from a NoEcho parameter, backups on
+  SecureDatabase:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Snapshot
+    Properties:
+      DBInstanceIdentifier: sample-secure-db
+      Engine: mysql
+      DBInstanceClass: db.t3.micro
+      AllocatedStorage: "20"
+      MasterUsername: app_admin
+      MasterUserPassword: !Ref DbPassword
+      PubliclyAccessible: false
+      StorageEncrypted: true
+      KmsKeyId: !Ref SecureKey
+      BackupRetentionPeriod: 7
+      DeletionProtection: true
+
+  # [EBS] encrypted with the customer-managed key
+  SecureVolume:
+    Type: AWS::EC2::Volume
+    Properties:
+      AvailabilityZone: us-east-1a
+      Size: 10
+      Encrypted: true
+      KmsKeyId: !Ref SecureKey
+
+  # [IAM] least privilege: read objects from one bucket
+  SecurePolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: sample-secure-read-only
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action:
+              - s3:GetObject
+            Resource: arn:aws:s3:::auditor-sample-secure-bucket/*
+
+  # [CloudTrail] multi-region, global events, log validation, KMS encrypted
+  SecureTrail:
+    Type: AWS::CloudTrail::Trail
+    Properties:
+      TrailName: sample-secure-trail
+      S3BucketName: !Ref SecureBucket
+      IsLogging: true
+      IsMultiRegionTrail: true
+      IncludeGlobalServiceEvents: true
+      EnableLogFileValidation: true
+      KMSKeyId: !GetAtt SecureKey.Arn

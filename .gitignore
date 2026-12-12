@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.import_linter_cache/
+
+# Local data and secrets
+auditor.db
+auditor.db-*
+data/*.db
+data/*.db-*
+data/uploads/
+.env
+.env.*
+!.env.example
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Draw.io backups
+*.bkp
+*.dtmp
+
+# Generated reports (scan output can describe real infrastructure)
+coverage.json
+coverage.xml
+*.sarif
+!tests/fixtures/sarif/*.json
+scan-report*.json
+
+# Docker / local overrides
+docker-compose.override.yml
+
+# Tool logs (may contain environment details)
+*.log

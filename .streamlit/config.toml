@@ -1,0 +1,15 @@
+# Dashboard runtime settings (read from the repository root).
+[server]
+address = "127.0.0.1"          # local only; put a reverse proxy in front for shared use
+maxUploadSize = 5              # MB, matches the API's 5 MB limit
+enableXsrfProtection = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#0F766E"
+
+[client]
+toolbarMode = "viewer"         # hide developer/deploy menu items
