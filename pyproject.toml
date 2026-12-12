@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Offline, API-first security auditor for Terraform and CloudFormation (hexagonal architecture)."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "Proprietary - assessment project" }
+license = { text = "MIT" }
 # Compatible-release pins (~=): patch/minor-safe upgrades only. Versions verified against PyPI on 2026-12-12.
 dependencies = [
     "fastapi~=0.168.0",

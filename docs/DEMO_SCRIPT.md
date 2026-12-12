@@ -53,7 +53,7 @@ Run these from the repository root in PowerShell, one per terminal.
 | 3:25 | 9 Demo story | Switch to the live demo (next section). Skip slide 8 unless the demo fails. |
 | 5:15 | 10 Testing | "489 tests, 92.36% branch coverage, and CI fails below 80%. Then the limits, read out: static only, AWS rules only, pattern-based secret detection, one optional API key." |
 | 5:45 | 11 Workflow | "One tool end to end: Claude Code, 13 prompts, all in prompts.md. MVP built by 1 h 51 m." Name two fixes the agent found itself, such as the chunked-upload size bypass and the stripped assert. "There's no git history, so 'no manual edits' is a process record, not a proof." |
-| 6:25 | 12 Close | "Proven today, next, and two decisions still open: the licence and publishing the repository. Thank you; questions?" Stop by 6:50. |
+| 6:25 | 12 Close | "Proven today, and what comes next. The code is public under MIT on GitHub (amman2302/andela-enterprise-security-guardrail-auditor). Thank you; questions?" Stop by 6:50. |
 
 ## Live demo (3:25 to 5:15, 110 seconds)
 

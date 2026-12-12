@@ -30,9 +30,9 @@ delivery playbook, carried out on **12 December 2026, 18:46–18:58 UTC**.
 
 | Status | Count |
 |---|---|
-| PASS | 40 |
-| FAIL | 1 (public GitHub repository: needs the owner) |
-| NOT VERIFIED | 6 |
+| PASS | 43 |
+| FAIL | 0 |
+| NOT VERIFIED | 4 |
 
 Gaps found and fixed in this review:
 
@@ -63,15 +63,15 @@ Gaps found and fixed in this review:
 | C10 | Dashboard | Challenge (P1, P12) | `dashboard/app.py` (Streamlit + Plotly) | Open http://127.0.0.1:8501 and select the insecure scan in the sidebar | Gauge 87/100, grade F, 12 findings, gate failed, severity tiles 2/7/3; Findings, Analysis and Trend tabs render ([screenshots](screenshots/)). | PASS |
 | C11 | Root `prompts.md` contains every prompt, in order | Challenge (P1, P2, P12) | `/prompts.md` | `python` parse of `## Prompt N` blocks; compared with the developer's original messages | 12 blocks numbered 1–12, timestamps ascending. Each block's opening and closing text and length match the developer's message as relayed. Compared by start/end text and length, not a byte-for-byte diff. | PASS |
 | C12 | Same AI tool used end-to-end (record the actual tool) | Challenge (P12) | Process; [README "How it was built"](../README.md#how-it-was-built-vibe-coding-process) | Project thread history (all 12 prompts) | **Claude Code** (Anthropic): one session on the developer's PC via Remote Control. The developer typed each prompt into a Claude project chat, and the project's coordinator (also Claude) forwarded it unchanged. No other AI coding tool appears in the record. This is the agent's own record; no independent tool audit exists. | PASS |
-| C13 | No manual code edits (record honestly) | Challenge (P1, P12) | Process | Thread history; file changes made through the agent's tools | Every file change in the record was made by the agent. The developer's only inputs were the 12 prompts. One non-code human action is on record: Docker Desktop's "Reset to factory defaults" button was clicked at 18:31 UTC (it is not part of the repository). The folder is not under git, so there is no commit history to prove that nobody edited a file by hand. | NOT VERIFIED |
+| C13 | No manual code edits (record honestly) | Challenge (P1, P12) | Process | Thread history; `git log` | Every file change in the record was made by the agent. The developer's inputs were the prompts, plus two non-code actions: Docker Desktop's "Reset to factory defaults" at 18:31 UTC, and creating the GitHub repository and making its first two commits (`d382da2`, `736eb30`) with git at 19:06–19:15 UTC, which committed files the agent had written. Git history starts after the code was written, so it cannot prove that nobody edited a file by hand. | NOT VERIFIED |
 | C14 | Elapsed-time reporting | Challenge (P1, P12) | Final reply to every prompt | Project thread history | Every completed prompt reply ends with "Elapsed time": 0h 03m (P1), 0h 17m, 0h 34m, 0h 50m, 0h 58m, 1h 07m, 1h 18m, 1h 30m, 1h 39m, 1h 51m, 2h 08m, and this review's reply. Timer start 16:36 UTC (10:06 PM IST). | PASS |
 | C15 | MVP within 4–6 h (max 16 h) | Challenge (P1) | Process | Clock: 16:36 → 18:58 UTC | About 2 h 22 m at the end of this review. | PASS |
 | C16 | Draw.io diagrams under `docs/` | Challenge (P2, P12) | `docs/diagrams/01…05-*.drawio` | XML parse of each file | 5 valid `mxfile` documents (25–33 cells each): solution, hexagonal, multi-cloud, data flow, deployment. Their layout has not been viewed in diagrams.net on this PC. | PASS |
 | C17 | Architecture PPT under `docs/` | Challenge (P2, P12) | `docs/ARCHITECTURE.pptx` (generator `scripts/docs/build_deck.py`) | `python <pptx skill>/scripts/office/validate.py docs/ARCHITECTURE.pptx`; slide text dump | Validation passed; 12 slides (problem → roadmap). | PASS |
-| C18 | Public GitHub repository | Challenge (P12) | — | Check for git metadata in the folder | The folder is not a git repository and nothing has been published. Publishing is an outward-facing step for the owner, and the licence choice (C21) is still open. A trial `git init` showed 231 files would be tracked, with no secrets, databases or `.env` files. | FAIL |
+| C18 | Public GitHub repository | Challenge (P12) | [amman2302/andela-enterprise-security-guardrail-auditor](https://github.com/amman2302/andela-enterprise-security-guardrail-auditor) | `gh repo view amman2302/andela-enterprise-security-guardrail-auditor --json visibility` | `"visibility":"PUBLIC"`, branch `main`. Created by the owner on 12 December 2026, 19:01 UTC; the MIT update was pushed in prompt 14. Before the push, tracked files were checked: no `.env`, databases, logs or SARIF files; the secret scan found only the 14 reviewed fixture and placeholder files. | PASS |
 | C19 | Final presentation (deck) | Challenge (P12) | `docs/FINAL_PRESENTATION.pptx` (**added in this review**), `scripts/docs/build_final_deck.py` | `python scripts/docs/build_final_deck.py`; `validate.py`; render the slides in PowerPoint | Rebuilt in prompt 13 as 12 slides (challenge context, problem, MVP boundary, architecture, multi-cloud, parsers and policy, rules and scoring, screenshots, demo story, quality, workflow, roadmap), with editable text in `docs/FINAL_PRESENTATION.md` and a timed 7-minute `docs/DEMO_SCRIPT.md`. Validation passed; every slide rendered in PowerPoint and checked. | PASS |
 | C20 | Final presentation delivered to the panel | Challenge (P12) | — | — | A live presentation cannot be verified from the repository. | NOT VERIFIED |
-| C21 | Licence appropriate for the owner | Playbook (P11) | `LICENSE` (evaluation-only, all rights reserved) | Read `LICENSE`, `pyproject.toml` | Matches `pyproject.toml` ("Proprietary"). Whether to switch to MIT is waiting for the owner's decision. | NOT VERIFIED |
+| C21 | Licence appropriate for the owner | Playbook (P11, P14) | `LICENSE` (MIT), `pyproject.toml` (`license = { text = "MIT" }`) | Read `LICENSE`, `pyproject.toml` | The owner chose MIT in prompt 14; both files now say MIT. | PASS |
 
 ## Playbook requirements
 
@@ -93,7 +93,7 @@ Gaps found and fixed in this review:
 | P14 | Dashboard upload through the UI | Playbook (P8) | Upload & Scan tab | Upload `insecure.tf` with the file picker | Not repeated in this review: a browser file picker can't be driven here. It was verified in the browser in prompt 8, and the AppTest form test passes. | NOT VERIFIED |
 | P15 | `guardrail` CLI: scan with gate exit codes, push via API | Playbook (P9) | `auditor/cli/` | `guardrail scan samples/terraform/insecure.tf` / `secure.tf` | Exit 1 ("gate FAILED", 87/F) and exit 0 ("gate passed", 0/A); CloudFormation YAML exit 1, JSON secure exit 0. | PASS |
 | P16 | Valid SARIF 2.1.0 | Playbook (P9) | `auditor/adapters/reporting/sarif_exporter.py` | `pytest tests/unit/reporting/test_sarif.py` | Validated against the official OASIS schema. | PASS |
-| P17 | GitHub Actions workflow runs and gates | Playbook (P9) | `.github/workflows/guardrail.yml` | Run on GitHub | YAML is valid and its commands were run locally. It has never run on GitHub, because no repository exists (C18). | NOT VERIFIED |
+| P17 | GitHub Actions workflow runs and gates | Playbook (P9) | `.github/workflows/guardrail.yml` | `gh run list -R amman2302/andela-enterprise-security-guardrail-auditor` | Run 49014998397 on `main` completed with **success** in 1 m 33 s (tests, lint, types, security, coverage, secure-sample gate). The optional Code Scanning upload stays off until the `ENABLE_CODE_SCANNING` variable is set. | PASS |
 | P18 | Coverage ≥ 80 % and clean lint/type/security checks | Playbook (P10) | `pyproject.toml` coverage config | `.\tasks.ps1 lint`; `.\tasks.ps1 security`; `.\tasks.ps1 coverage` | 489 passed, 92.36 % branch coverage; ruff, mypy, import-linter, bandit clean (evidence §7). pip-audit was clean in prompt 10. | PASS |
 | P19 | Dockerfile (3.11-slim, non-root, health check) and Compose | Playbook (P11) | `Dockerfile`, `docker-compose.yml` | `docker compose config`; `docker compose up --build -d --wait` | `docker compose config` is valid. Containers have never run: Docker Desktop fails to start on this PC. The image layout was simulated on Python 3.11 in prompt 11. | NOT VERIFIED |
 | P20 | Make targets incl. `demo` | Playbook (P11) | `Makefile`, `tasks.ps1` | `.\tasks.ps1 demo` (fresh copy, prompt 11) | API and dashboard came up healthy with seeded data. `make` itself isn't installed on this PC, so the Makefile was not executed. | PASS |
@@ -106,8 +106,8 @@ Gaps found and fixed in this review:
 
 ## Open items for the owner
 
-1. **Publish the repository (C18).** Decide the licence first (C21: MIT or evaluation-only),
-   then create the public GitHub repository and push. CI (P17) will run on the first push.
+1. Done in prompt 14: the repository is public with an MIT licence (C18, C21), and CI passes on
+   GitHub (P17).
 2. **Start Docker Desktop and run `.\tasks.ps1 docker-up` (P19).** Its log shows a start-up crash
    in its "Inference manager" component.
 3. **Deliver the final presentation (C20)** using `docs/FINAL_PRESENTATION.pptx`.

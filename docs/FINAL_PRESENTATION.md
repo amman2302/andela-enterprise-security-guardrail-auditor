@@ -286,11 +286,11 @@ Fixes the agent found and made itself:
 
 **A working, tested assessment MVP, not a certified product.**
 
-| Proven today | Next | Pending decisions |
+| Proven today | Next | Release status |
 |---|---|---|
-| Terraform, CloudFormation YAML and JSON scanned | Azure and GCP rule packs | Licence: MIT or evaluation-only |
-| Public S3 and public SSH flagged | Terraform plan JSON input; waivers with expiry | Publish the public GitHub repository |
-| 87 / F to 0 / A; CLI gate exits 1 / 0 | SSO, RBAC and audit log; PostgreSQL migrations | Run Docker Compose once Docker Desktop starts |
+| Terraform, CloudFormation YAML and JSON scanned | Azure and GCP rule packs | Done: public GitHub repo under MIT, CI green ([amman2302/andela-enterprise-security-guardrail-auditor](https://github.com/amman2302/andela-enterprise-security-guardrail-auditor)) |
+| Public S3 and public SSH flagged | Terraform plan JSON input; waivers with expiry | |
+| 87 / F to 0 / A; CLI gate exits 1 / 0 | SSO, RBAC and audit log; PostgreSQL migrations | Open: run Docker Compose once Docker Desktop starts |
 | API, dashboard, SARIF; 489 tests, 92% | PR comments and Code Scanning by default | |
 
 Thank you. Questions? Evidence: [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md).

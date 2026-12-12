@@ -277,3 +277,10 @@ Create docs/FINAL_PRESENTATION.pptx (10–12 slides) and, if useful, an editable
 
 Use only real implementation numbers: actual rule count, tests, coverage, elapsed time and verified features. Do not invent screenshots or claim live multi-cloud integrations. Add docs/DEMO_SCRIPT.md for a 7-minute presentation. Update prompts.md and report elapsed time.
 ```
+
+## Prompt 14 — 2026-12-12 19:18 UTC (12:48 AM IST)
+
+```text
+yes..  swtich to MIT
+create a public repo under https://github.com/amman2302  here under the folder andela
+```

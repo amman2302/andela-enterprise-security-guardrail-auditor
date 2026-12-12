@@ -994,7 +994,7 @@ bullets(s, fixes, 7.45, 2.5, 5.1, 4.3, size=14, color=WHITE, gap=9)
 s = dark_slide(
     "25 seconds (6:25), ending by 6:50. "
     "Close on what was proven, what comes next, and what still needs the owner's "
-    "decision. Invite questions."
+    "action. Invite questions."
 )
 text(s, "ROADMAP AND CONCLUSION", 0.8, 0.6, 9, 0.4, size=14, color=AMBER, bold=True)
 text(
@@ -1031,12 +1031,11 @@ cols = [
         ],
     ),
     (
-        "Pending decisions",
+        "Release status",
         AMBER,
         [
-            "Licence: MIT or evaluation-only",
-            "Publish the public GitHub repository",
-            "Run Docker Compose once Docker Desktop starts",
+            "Done: public GitHub repo under MIT, CI green",
+            "Open: run Docker Compose once Docker Desktop starts",
         ],
     ),
 ]

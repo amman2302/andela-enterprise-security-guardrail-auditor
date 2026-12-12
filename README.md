@@ -117,6 +117,13 @@ docs/                 all project documentation
 
 ## Local quick start
 
+Get the code:
+
+```bash
+git clone https://github.com/amman2302/andela-enterprise-security-guardrail-auditor.git
+cd andela-enterprise-security-guardrail-auditor
+```
+
 Windows PowerShell:
 
 ```powershell
@@ -381,4 +388,4 @@ All project documentation is under [docs/](docs/). Only this README and
 
 ## License
 
-Evaluation-only licence for assessment reviewers; see [LICENSE](LICENSE). Third-party dependencies keep their own licences.
+MIT; see [LICENSE](LICENSE). Third-party dependencies keep their own licences.
