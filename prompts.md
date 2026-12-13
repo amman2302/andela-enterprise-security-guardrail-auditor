@@ -3,11 +3,16 @@
 Project: Enterprise Security Guardrail Auditor
 Session start: 2026-12-12 16:36 UTC (10:06 PM IST)
 
-Every prompt from the user is appended here verbatim, in order.
+Every prompt from the user is appended here verbatim, in order. Elapsed times count from the
+session start above. Prompts were typed into the Claude project chat; the app prefixed prompt 1
+with a routing note (`[Local: work on my computer in "E:\andela\Agentic Orchestration"]`),
+which is not part of the prompt and is left out here.
 
 ---
 
 ## Prompt 1 — 2026-12-12 16:36 UTC (10:06 PM IST)
+
+Elapsed when sent: 0h 00m · Elapsed reported when the turn finished: 0h 03m
 
 ```
 Lead Architect mode: ON. We are building a Python-based, API-first Enterprise Security Guardrail Auditor using a free database and a dashboard.
@@ -20,6 +25,8 @@ Rules:
 ---
 
 ## Prompt 2 — 2026-12-12 16:37 UTC (10:07 PM IST)
+
+Elapsed when sent: 0h 01m · Elapsed reported when the turn finished: 0h 17m
 
 ```
 Before writing business logic, act as Lead Solution Architect and produce the architecture and implementation scaffold.
@@ -51,6 +58,8 @@ Before finishing, validate the dependency direction and explain how a future pro
 
 ## Prompt 3 — 2026-12-12 16:58 UTC (10:28 PM IST)
 
+Elapsed when sent: 0h 22m · Elapsed reported when the turn finished: 0h 34m
+
 ```
 Implement the domain model, application ports and IaC parser adapters. Do not put parser-library imports in domain entities or use cases.
 
@@ -81,6 +90,8 @@ Include S3, security groups, RDS, EBS, IAM and CloudTrail cases. Make samples sm
 
 ## Prompt 4 — 2026-12-12 17:10 UTC (10:40 PM IST)
 
+Elapsed when sent: 0h 34m · Elapsed reported when the turn finished: 0h 50m
+
 ```
 Implement the policy-as-code engine behind application ports. Keep policies as YAML data and checks as registered Python implementations.
 
@@ -110,6 +121,8 @@ Update prompts.md, run tests and report elapsed time.
 
 ## Prompt 5 — 2026-12-12 17:30 UTC (11:00 PM IST)
 
+Elapsed when sent: 0h 54m · Elapsed reported when the turn finished: 0h 58m
+
 ```text
 Implement the RiskScorer through its port. Use configurable severity weights and thresholds in rules/scoring.yaml.
 
@@ -121,6 +134,8 @@ Document that this is a prioritization indicator, not a formal compliance percen
 ```
 
 ## Prompt 6 — 2026-12-12 17:35 UTC (11:05 PM IST)
+
+Elapsed when sent: 0h 59m · Elapsed reported when the turn finished: 1h 07m
 
 ```text
 Implement persistence using SQLAlchemy 2.x behind repository ports. The application/use-case layer must depend on repository interfaces, not SQLAlchemy sessions or ORM models.
@@ -138,6 +153,8 @@ Update prompts.md. Run repository tests and report elapsed time.
 ```
 
 ## Prompt 7 — 2026-12-12 17:45 UTC (11:15 PM IST)
+
+Elapsed when sent: 1h 09m · Elapsed reported when the turn finished: 1h 18m
 
 ```text
 Build the FastAPI inbound adapter with versioned REST endpoints. Route handlers must call application use cases; they must not contain scanning, policy or ORM logic.
@@ -161,6 +178,8 @@ Update prompts.md, run API tests and report elapsed time.
 
 ## Prompt 8 — 2026-12-12 17:57 UTC (11:27 PM IST)
 
+Elapsed when sent: 1h 21m · Elapsed reported when the turn finished: 1h 30m
+
 ```text
 Build the Streamlit dashboard in dashboard/app.py. It must call the FastAPI REST API only; it must not import domain internals, parser modules, repositories or connect directly to the database. Read API base URL from environment configuration.
 
@@ -180,6 +199,8 @@ Update prompts.md and report elapsed time.
 
 ## Prompt 9 — 2026-12-12 18:07 UTC (11:37 PM IST)
 
+Elapsed when sent: 1h 31m · Elapsed reported when the turn finished: 1h 39m
+
 ```text
 Add a Typer CLI named guardrail:
 - guardrail scan <path> [--format table|json|sarif] [--fail-on HIGH] [--threshold N] scans locally using application use cases and returns a non-zero exit code when the configured gate fails.
@@ -192,6 +213,8 @@ Do not make the dashboard or CLI push bypass the API. Update prompts.md, run CLI
 ```
 
 ## Prompt 10 — 2026-12-12 18:16 UTC (11:46 PM IST)
+
+Elapsed when sent: 1h 40m · Elapsed reported when the turn finished: 1h 51m
 
 ```text
 Run a quality and security hardening pass. Do not add features unless required to fix a verified gap.
@@ -210,6 +233,8 @@ Run the complete test suite and show exact command output, coverage and known ex
 
 ## Prompt 11 — 2026-12-12 18:28 UTC (11:58 PM IST)
 
+Elapsed when sent: 1h 52m · Elapsed reported when the turn finished: 2h 08m
+
 ```text
 Package the MVP for a repeatable local demo.
 
@@ -227,6 +252,8 @@ Verify a fresh local start and Docker Compose if Docker is available. Update pro
 ```
 
 ## Prompt 12 — 2026-12-12 18:46 UTC (12:16 AM IST)
+
+Elapsed when sent: 2h 10m · Elapsed reported when the turn finished: 2h 21m
 
 ```text
 Act as an independent technical reviewer and interview panel. Audit the repository against the official Graduate Vibe Coding Challenge and this playbook.
@@ -258,6 +285,8 @@ Fix every FAIL that is within MVP scope. Mark unavailable evidence NOT VERIFIED,
 
 ## Prompt 13 — 2026-12-12 18:58 UTC (12:28 AM IST)
 
+Elapsed when sent: 2h 22m · Elapsed reported when the turn finished: 2h 31m
+
 ```text
 Create the final reviewer presentation and demo assets. Store all deliverables under docs/.
 
@@ -280,7 +309,48 @@ Use only real implementation numbers: actual rule count, tests, coverage, elapse
 
 ## Prompt 14 — 2026-12-12 19:18 UTC (12:48 AM IST)
 
+Elapsed when sent: 2h 42m · Elapsed reported when the turn finished: 2h 48m
+
 ```text
 yes..  swtich to MIT
 create a public repo under https://github.com/amman2302  here under the folder andela
+```
+
+---
+
+## Prompt 15 — 2026-12-13 17:35 UTC (11:05 PM IST)
+
+Elapsed when sent: 24h 59m
+
+```text
+Prepare final submission. Do not publish or push anything without confirming the target repository and checking for secrets.
+
+1. Verify root prompts.md contains every prompt from this session verbatim and in chronological order, with elapsed-time entries. Preserve the exact mandatory first prompt.
+2. Create docs/SUBMISSION.md with: public GitHub repository URL, Tagle Tag summary (docs/Tagle_Tag_summary/Your Personal Growth Profile - Tagle.ai.pdf), architecture deck path, final presentation path, traceability path, actual total elapsed time, test/coverage summary, and limitations.
+3. Confirm no cloud resources were created. If any were created, list and verify deletion. Do not state accounts are closed unless that is actually verified; the challenge asks for decommissioning resources and accounts, but account closure may not be applicable.
+4. Check .gitignore and scan repository for credentials, tokens, personal data, database files and generated artifacts that should not be committed.
+5. Show git status, commit history and exact commands to push. If authenticated and explicitly authorized, push and create tag v1.0.0; otherwise provide commands and mark publication NOT DONE.
+6. Re-run the final test command and confirm the repository is reproducible.
+
+Return a concise final checklist with evidence and PASS/FAIL/NOT VERIFIED. Update prompts.md and report actual final elapsed time.
+```
+
+---
+
+## Prompt 16 — 2026-12-13 17:49 UTC (11:19 PM IST)
+
+Elapsed when sent: 25h 13m
+
+```text
+continue
+```
+
+---
+
+## Prompt 17 — 2026-12-13 17:50 UTC (11:20 PM IST)
+
+Elapsed when sent: 25h 14m
+
+```text
+its up now. continue
 ```
