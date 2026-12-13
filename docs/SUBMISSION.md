@@ -27,9 +27,8 @@ The Tagle.ai "Personal Growth Profile" was exported on 13 December 2026 from an 
 completed on 10 December 2026. Headline result: stage **AI Operator** ("AI Ready" readiness),
 pattern **The Architect** with a Catalyst edge.
 
-The PDF holds the developer's name and personal assessment results. It is kept in the local
-working copy and is committed to the public repository only if the developer confirms that it
-should be published there.
+The PDF holds the developer's name and personal assessment results. It is published here
+because the developer confirmed this on 13 December 2026 (prompt 18).
 
 ## Elapsed time
 
